@@ -1,0 +1,21 @@
+{
+  "name": "gasrent-api-examples",
+  "version": "1.0.0",
+  "description": "Node.js examples for the gasrent.click TRON energy & bandwidth rental API",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "prices": "node prices.js",
+    "quote": "node quote.js",
+    "order": "node order.js",
+    "bandwidth": "node bandwidth.js",
+    "estimate": "node estimate-energy.js",
+    "webhook": "node webhook-server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "tronweb": "^6.0.0"
+  }
+}

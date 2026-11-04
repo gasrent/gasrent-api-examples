@@ -1,0 +1,74 @@
+# gasrent API examples
+
+[gasrent](https://gasrent.click) is a TRON energy and bandwidth rental aggregator: you ask for an amount and a duration, and it fills the order from the lowest offer it finds, so USDT (TRC20) transfers don't burn TRX. Everything goes through a plain JSON REST API — no SDK required.
+
+This repo holds small, copy-pasteable examples in **Node.js** and **Python**.
+
+## Quick start
+
+```bash
+# Node.js (18+)
+cd node
+npm install
+cp .env.example .env        # fill in GASRENT_KEY, TRON_ADDRESS, ...
+node prices.js              # public, no key needed
+node --env-file=.env quote.js
+
+# Python (3.9+)
+cd python
+pip install -r requirements.txt
+python prices.py            # public, no key needed
+GASRENT_KEY=... python quote.py
+```
+
+An API key (sent as the `X-API-KEY` header) is issued in the account cabinet at [gasrent.click](https://gasrent.click). Ordering needs a prepaid balance.
+
+## Examples
+
+| What | Node.js | Python |
+|---|---|---|
+| Health check + public price tiers (no key) | `node/prices.js` | `python/prices.py` |
+| Energy quote (`POST /api/v1/quote`) | `node/quote.js` | `python/quote.py` |
+| Energy order with idempotency key + polling | `node/order.js` | `python/order.py` |
+| Bandwidth quote / order (`--order`) | `node/bandwidth.js` | `python/bandwidth.py` |
+| Webhook receiver with HMAC-SHA256 verification | `node/webhook-server.js` | `python/webhook_server.py` |
+| Estimate USDT transfer energy (TronWeb v6) | `node/estimate-energy.js` | — |
+
+## API flow
+
+1. **Prices** — `GET /api/v1/prices` (public) shows current tiers for energy and bandwidth.
+2. **Quote** — `POST /api/v1/quote` with `volume` (65000–4000000), `duration` (`15m`, `1h`, `1d`, `3d`), and optionally `address`. Nothing is charged. The examples send `no_activation: true`, so an inactive address returns `400 inactive_address` instead of a different price.
+3. **Order** — `POST /api/v1/order` with `address`, `volume`, `duration`, `no_activation: true` and an `idempotency_key` (8–128 chars, or the `X-Idempotency-Key` header). Resending the same key and body returns the original result, so retries never charge twice.
+4. **Wait for `Filled`** — poll `GET /api/v1/order/{order_id}` until `status` is `Filled` or `Cancelled`, or receive the `order.filled` / `order.cancelled` webhook (register the URL and secret with `POST /api/v1/webhook` or in the cabinet).
+5. **Send USDT** — once the energy is delegated, broadcast your transfer.
+
+Bandwidth works the same way with `POST /api/v1/bandwidth/quote`, `POST /api/v1/bandwidth` and `GET /api/v1/bandwidth/{order_id}` (volume 1–100000, durations `5m`, `1h`, `1d`, `3d`, `7d`); its webhooks are `bandwidth.filled` / `bandwidth.cancelled`.
+
+Errors come back as `{"error_code":"..."}` with a non-200 status.
+
+### Webhook signature
+
+`X-Signature` is the hex HMAC-SHA256 of the **raw body bytes**, keyed with your webhook secret (at least 16 characters). Verify against the raw bytes, compare in constant time, and keep the handler idempotent: any non-2xx response is retried.
+
+## Environment variables
+
+| Variable | Used by | Meaning |
+|---|---|---|
+| `GASRENT_KEY` | quote, order, bandwidth | API key (`X-API-KEY`) |
+| `GASRENT_BASE` | all | Base URL, default `https://gasrent.click/api/v1` |
+| `TRON_ADDRESS` | quote, order, bandwidth | Address that receives energy / bandwidth |
+| `IDEMPOTENCY_KEY` | order | Optional fixed key (otherwise a random one is generated) |
+| `GASRENT_WEBHOOK_SECRET` | webhook server | Webhook HMAC secret |
+| `PORT` | webhook server | Listen port, default 3000 |
+| `TRONGRID_KEY` | estimate-energy | Optional TronGrid API key |
+| `SENDER_ADDRESS`, `RECIPIENT_ADDRESS`, `USDT_AMOUNT_UNITS` | estimate-energy | Transfer to simulate (amount in 6-decimal units) |
+
+## Links
+
+- API docs: https://gasrent.click/api.html
+- Article: [Stop burning TRX on USDT transfers: estimate energy with TronWeb and rent it via API](https://dev.to/gasrent/stop-burning-trx-on-usdt-transfers-estimate-energy-with-tronweb-and-rent-it-via-api-33cf)
+- Partner program: https://gasrent.click/affiliate — a share of gasrent's margin on referred orders is credited to your TRX balance.
+
+## License
+
+MIT
