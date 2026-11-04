@@ -1,4 +1,7 @@
-"""Public endpoints, no API key: GET /api/v1/health and GET /api/v1/prices."""
+"""Public endpoints, no API key: GET /api/v1/health and GET /api/v1/prices.
+
+Note: GET /api/v1/prices is public but not yet in https://gasrent.click/api.html — fields may change; the quote endpoint is the authoritative price. bandwidth.min_volume is the smallest currently available supplier package; the documented bandwidth order range is 1-100000.
+"""
 from client import api
 
 print("health:", api("/health", auth=False))

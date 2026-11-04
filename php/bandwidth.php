@@ -18,7 +18,21 @@ if (!$address) {
     exit(1);
 }
 
-$order = api('/bandwidth', 'POST', $req + ['address' => $address, 'idempotency_key' => 'bandwidth-' . uuid4()]);
+// 8..128 chars. Persist it with your job so a retry reuses the same key.
+$body = $req + ['address' => $address, 'idempotency_key' => 'bandwidth-' . uuid4()];
+for ($attempt = 1; ; $attempt++) {
+    try {
+        $order = api('/bandwidth', 'POST', $body);
+        break;
+    } catch (GasrentError $e) {
+        // 503 unavailable: safe to resend with the same key.
+        if ($e->status === 503 && $attempt < 5) {
+            sleep(2 * $attempt);
+            continue;
+        }
+        throw $e;
+    }
+}
 show('created:', $order);
 $deadline = time() + 600;
 while ($order['status'] === 'Pending') {

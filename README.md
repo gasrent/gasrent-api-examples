@@ -16,7 +16,7 @@ node --env-file=.env quote.js
 
 # Python (3.9+)
 cd python
-pip install -r requirements.txt
+python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
 python prices.py            # public, no key needed
 GASRENT_KEY=... python quote.py
 
@@ -34,7 +34,7 @@ An API key (sent as the `X-API-KEY` header) is issued in the account cabinet at 
 
 | What | Node.js | Python | PHP |
 |---|---|---|---|
-| Health check + public price tiers (no key) | `node/prices.js` | `python/prices.py` | `php/prices.php` |
+| Health check + price tiers (`GET /api/v1/prices`: public, no key; not yet in api.html — fields may change; the quote endpoint is the authoritative price) | `node/prices.js` | `python/prices.py` | `php/prices.php` |
 | Energy quote (`POST /api/v1/quote`) | `node/quote.js` | `python/quote.py` | `php/quote.php` |
 | Energy order with idempotency key + polling | `node/order.js` | `python/order.py` | `php/order.php` |
 | Bandwidth quote / order (`--order`) | `node/bandwidth.js` | `python/bandwidth.py` | `php/bandwidth.php` |
@@ -43,7 +43,7 @@ An API key (sent as the `X-API-KEY` header) is issued in the account cabinet at 
 
 ## API flow
 
-1. **Prices** — `GET /api/v1/prices` (public) shows current tiers for energy and bandwidth.
+1. **Prices** — `GET /api/v1/prices` shows current tiers for energy and bandwidth. Public, no key; not yet in [api.html](https://gasrent.click/api.html) — fields may change; the quote endpoint is the authoritative price. Its `bandwidth.min_volume` reflects the smallest currently available supplier package, while the documented bandwidth order range is 1–100000.
 2. **Quote** — `POST /api/v1/quote` with `volume` (65000–4000000), `duration` (`15m`, `1h`, `1d`, `3d`), and optionally `address`. Nothing is charged. The examples send `no_activation: true`, so an inactive address returns `400 inactive_address` instead of a different price.
 3. **Order** — `POST /api/v1/order` with `address`, `volume`, `duration`, `no_activation: true` and an `idempotency_key` (8–128 chars, or the `X-Idempotency-Key` header). Resending the same key and body returns the original result, so retries never charge twice.
 4. **Wait for `Filled`** — poll `GET /api/v1/order/{order_id}` until `status` is `Filled` or `Cancelled`, or receive the `order.filled` / `order.cancelled` webhook (register the URL and secret with `POST /api/v1/webhook` or in the cabinet).

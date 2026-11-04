@@ -5,7 +5,9 @@
   "type": "module",
   "private": true,
   "license": "MIT",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "prices": "node prices.js",
     "quote": "node quote.js",
@@ -17,5 +19,8 @@
   "dependencies": {
     "express": "^4.21.0",
     "tronweb": "^6.0.0"
+  },
+  "overrides": {
+    "axios": "1.21.0"
   }
 }
