@@ -2,7 +2,7 @@
 
 [gasrent](https://gasrent.click) is a TRON energy and bandwidth rental aggregator: you ask for an amount and a duration, and it fills the order from the lowest offer it finds, so USDT (TRC20) transfers don't burn TRX. Everything goes through a plain JSON REST API — no SDK required.
 
-This repo holds small, copy-pasteable examples in **Node.js** and **Python**.
+This repo holds small, copy-pasteable examples in **Node.js**, **Python** and **PHP**.
 
 ## Quick start
 
@@ -19,20 +19,27 @@ cd python
 pip install -r requirements.txt
 python prices.py            # public, no key needed
 GASRENT_KEY=... python quote.py
+
+# PHP (8.1+, ext-curl, ext-json)
+cd php
+cp .env.example .env        # client.php loads it automatically
+php prices.php              # public, no key needed
+php quote.php
+php -S 0.0.0.0:3000 webhook.php   # local webhook receiver
 ```
 
 An API key (sent as the `X-API-KEY` header) is issued in the account cabinet at [gasrent.click](https://gasrent.click). Ordering needs a prepaid balance.
 
 ## Examples
 
-| What | Node.js | Python |
-|---|---|---|
-| Health check + public price tiers (no key) | `node/prices.js` | `python/prices.py` |
-| Energy quote (`POST /api/v1/quote`) | `node/quote.js` | `python/quote.py` |
-| Energy order with idempotency key + polling | `node/order.js` | `python/order.py` |
-| Bandwidth quote / order (`--order`) | `node/bandwidth.js` | `python/bandwidth.py` |
-| Webhook receiver with HMAC-SHA256 verification | `node/webhook-server.js` | `python/webhook_server.py` |
-| Estimate USDT transfer energy (TronWeb v6) | `node/estimate-energy.js` | — |
+| What | Node.js | Python | PHP |
+|---|---|---|---|
+| Health check + public price tiers (no key) | `node/prices.js` | `python/prices.py` | `php/prices.php` |
+| Energy quote (`POST /api/v1/quote`) | `node/quote.js` | `python/quote.py` | `php/quote.php` |
+| Energy order with idempotency key + polling | `node/order.js` | `python/order.py` | `php/order.php` |
+| Bandwidth quote / order (`--order`) | `node/bandwidth.js` | `python/bandwidth.py` | `php/bandwidth.php` |
+| Webhook receiver with HMAC-SHA256 verification | `node/webhook-server.js` | `python/webhook_server.py` | `php/webhook.php` |
+| Estimate USDT transfer energy (TronWeb v6) | `node/estimate-energy.js` | — | — |
 
 ## API flow
 
@@ -59,7 +66,7 @@ Errors come back as `{"error_code":"..."}` with a non-200 status.
 | `TRON_ADDRESS` | quote, order, bandwidth | Address that receives energy / bandwidth |
 | `IDEMPOTENCY_KEY` | order | Optional fixed key (otherwise a random one is generated) |
 | `GASRENT_WEBHOOK_SECRET` | webhook server | Webhook HMAC secret |
-| `PORT` | webhook server | Listen port, default 3000 |
+| `PORT` | webhook server (Node/Python) | Listen port, default 3000 |
 | `TRONGRID_KEY` | estimate-energy | Optional TronGrid API key |
 | `SENDER_ADDRESS`, `RECIPIENT_ADDRESS`, `USDT_AMOUNT_UNITS` | estimate-energy | Transfer to simulate (amount in 6-decimal units) |
 
