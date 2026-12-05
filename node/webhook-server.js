@@ -18,6 +18,10 @@ app.post('/gasrent/webhook', express.raw({ type: 'application/json' }), (req, re
   const evt = JSON.parse(raw.toString('utf8'));
   // Deliveries are retried on non-2xx, so keep this handler idempotent.
   switch (evt.event) {
+    case 'order.created':
+      // status is Pending here; wait for order.filled or order.cancelled.
+      console.log('energy order created', evt.order_id, evt.status);
+      break;
     case 'order.filled':
       // Look up your job by evt.idempotency_key or evt.order_id, then send USDT.
       console.log('energy filled', evt.order_id, evt.idempotency_key, evt.txid);
@@ -29,7 +33,16 @@ app.post('/gasrent/webhook', express.raw({ type: 'application/json' }), (req, re
     case 'bandwidth.cancelled':
       console.log(evt.event, evt.order_id, evt.volume, evt.duration);
       break;
+    case 'topup.credited':
+      // evt.currency is trx or usdt: the balance that was credited.
+      console.log('top-up credited', evt.topup_id, evt.amount_trx, evt.currency);
+      break;
+    case 'activation.filled':
+    case 'activation.cancelled':
+      console.log(evt.event, evt.activation_id, evt.address);
+      break;
     default:
+      // Also sent: *.created events, withdrawal.* and exchange.* (see openapi.json).
       console.log('event', evt.event);
   }
   res.status(200).end();

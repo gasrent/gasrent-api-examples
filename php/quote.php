@@ -4,7 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/client.php';
 
 $body = [
-    'volume' => 65000,        // 65000..4000000
+    'volume' => 65000,        // 30000..4000000
     'duration' => '1h',       // 15m | 1h | 1d | 3d
     'no_activation' => true,  // inactive address -> 400 inactive_address
 ];

@@ -27,4 +27,4 @@ const { result, energy_used } = await tronWeb.transactionBuilder.triggerConstant
 
 if (!result?.result) throw new Error('Simulation failed (does the sender hold enough USDT?)');
 console.log({ energy_used });
-console.log('Add a small safety margin, then quote/order at least 65000 energy (API minimum).');
+console.log('Add a small safety margin, then quote/order that much energy (the API accepts 30000 to 4000000).');

@@ -14,6 +14,9 @@
     "order": "node order.js",
     "bandwidth": "node bandwidth.js",
     "estimate": "node estimate-energy.js",
+    "estimate-batch": "node estimate-batch.js",
+    "topup": "node topup.js",
+    "transfer-flow": "node usdt-transfer-flow.js",
     "webhook": "node webhook-server.js"
   },
   "dependencies": {

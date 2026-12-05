@@ -31,6 +31,10 @@ if (!is_array($evt)) {
 // Deliveries are retried on non-2xx, so keep this handler idempotent.
 $event = (string) ($evt['event'] ?? '');
 switch ($event) {
+    case 'order.created':
+        // status is Pending here; wait for order.filled or order.cancelled.
+        error_log("energy order created {$evt['order_id']} " . ($evt['status'] ?? ''));
+        break;
     case 'order.filled':
         // Look up your job by idempotency_key or order_id, then send USDT.
         error_log("energy filled {$evt['order_id']} " . ($evt['idempotency_key'] ?? '') . ' ' . ($evt['txid'] ?? ''));
@@ -42,7 +46,16 @@ switch ($event) {
     case 'bandwidth.cancelled':
         error_log("$event {$evt['order_id']} " . ($evt['volume'] ?? '') . ' ' . ($evt['duration'] ?? ''));
         break;
+    case 'topup.credited':
+        // currency is trx or usdt: the balance that was credited.
+        error_log("top-up credited {$evt['topup_id']} " . ($evt['amount_trx'] ?? '') . ' ' . ($evt['currency'] ?? ''));
+        break;
+    case 'activation.filled':
+    case 'activation.cancelled':
+        error_log("$event {$evt['activation_id']} " . ($evt['address'] ?? ''));
+        break;
     default:
+        // Also sent: *.created events, withdrawal.* and exchange.* (see openapi.json).
         error_log("event $event");
 }
 http_response_code(200);
